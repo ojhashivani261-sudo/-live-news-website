@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📰 Live News App - Core JS</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .search-bar {
+      margin-top: 10px;
+    }
+
+    input {
+      padding: 8px;
+      width: 60%;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin-left: 5px;
+      border: none;
+      border-radius: 5px;
+      background: orange;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: darkorange;
+    }
+
+    #newsContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .news-card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: 0.3s ease;
+    }
+
+    .news-card:hover {
+      transform: scale(1.02);
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .news-card h3 {
+      font-size: 18px;
+      margin: 10px 0 5px;
+    }
+
+    .news-card p {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .news-card a {
+      text-decoration: none;
+      color: #e67e22;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      background: #2c3e50;
+      color: white;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📰 Live News App</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search news (e.g. cricket, politics, tech)...">
+      <button id="searchBtn">Search</button>
+    </div>
+  </header>
+
+  <main id="newsContainer"></main>
+
+  <footer>
+    <p>Made with ❤️ using Core JavaScript</p>
+  </footer>
+
+  <script>
+    
+    const apiKey = "e8e409604f6f4f0da4db1b9a9d2cf5d2";
+
+    const newsContainer = document.getElementById("newsContainer");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    async function fetchNews(query = "india") {
+      const url = `https://newsapi.org/v2/everything?q=${query}&language=en&apiKey=${apiKey}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        newsContainer.innerHTML = "";
+
+        if (!data.articles || data.articles.length === 0) {
+          newsContainer.innerHTML = "<h2>No news found!</h2>";
+          return;
+        }
+
+        data.articles.forEach(article => {
+          const card = document.createElement("div");
+          card.classList.add("news-card");
+
+          card.innerHTML = `
+            <img src="${article.urlToImage || 'https://via.placeholder.com/300x200'}" alt="news image">
+            <h3>${article.title}</h3>
+            <p>${article.description || "No description available."}</p>
+            <a href="${article.url}" target="_blank">Read More ➜</a>
+          `;
+
+          newsContainer.appendChild(card);
+        });
+      } catch (error) {
+        newsContainer.innerHTML = "<h2>Error fetching news. Please try again later.</h2>";
+        console.error(error);
+      }
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const query = searchInput.value.trim();
+      if (query) {
+        fetchNews(query);
+      } else {
+        alert("Please enter a topic!");
+      }
+    });
+
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        searchBtn.click();
+      }
+    });
+
+    window.addEventListener("load", () => fetchNews("india"));
+  </script>
+</body>
+</html>
